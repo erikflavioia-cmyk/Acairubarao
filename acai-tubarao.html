@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Açaí Tubarão 🦈</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #7C3AED;
+    --purple-dark: #5B21B6;
+    --purple-light: #A78BFA;
+    --green: #22C55E;
+    --green-dark: #16A34A;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --text: #1E1B4B;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  .bangers { font-family: 'Bangers', cursive; letter-spacing: 2px; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #4C1D95 0%, #7C3AED 50%, #5B21B6 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  /* Stepper */
+  .step-dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 12px;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+  }
+  .step-dot.done { background: var(--green); color: white; }
+  .step-dot.active { background: white; color: var(--purple); box-shadow: 0 0 0 3px rgba(255,255,255,0.4); }
+  .step-dot.pending { background: rgba(255,255,255,0.2); color: rgba(255,255,255,0.6); }
+  .step-line { flex: 1; height: 3px; border-radius: 2px; transition: all 0.3s ease; }
+  .step-line.done { background: var(--green); }
+  .step-line.pending { background: rgba(255,255,255,0.2); }
+
+  /* Cards de opção */
+  .option-card {
+    border: 2.5px solid #E5E7EB;
+    border-radius: 16px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .option-card:hover { border-color: var(--purple-light); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(124,58,237,0.15); }
+  .option-card.selected {
+    border-color: var(--purple);
+    background: linear-gradient(135deg, #FAF5FF, #EDE9FE);
+    box-shadow: 0 8px 20px rgba(124,58,237,0.2);
+  }
+  .option-card.selected::after {
+    content: '✓';
+    position: absolute; top: 8px; right: 10px;
+    background: var(--purple);
+    color: white;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800;
+  }
+
+  .size-card {
+    border: 2.5px solid #E5E7EB;
+    border-radius: 20px;
+    padding: 18px 12px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    background: white;
+    text-align: center;
+    position: relative;
+  }
+  .size-card:hover { border-color: var(--purple-light); transform: translateY(-3px); box-shadow: 0 10px 25px rgba(124,58,237,0.18); }
+  .size-card.selected {
+    border-color: var(--purple);
+    background: linear-gradient(160deg, #7C3AED, #5B21B6);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(124,58,237,0.35);
+  }
+
+  /* Toggle chips */
+  .chip {
+    border: 2px solid #E5E7EB;
+    border-radius: 50px;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: white;
+    font-weight: 700; font-size: 14px;
+    white-space: nowrap;
+  }
+  .chip:hover { border-color: var(--purple-light); }
+  .chip.selected {
+    border-color: var(--purple);
+    background: var(--purple);
+    color: white;
+  }
+  .chip.green.selected {
+    border-color: var(--green-dark);
+    background: var(--green);
+    color: white;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    background: linear-gradient(135deg, #7C3AED, #5B21B6);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 16px 32px;
+    font-weight: 800;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'Nunito', sans-serif;
+    box-shadow: 0 6px 20px rgba(124,58,237,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(124,58,237,0.45); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    background: white;
+    color: var(--purple);
+    border: 2.5px solid var(--purple);
+    border-radius: 16px;
+    padding: 14px 28px;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'Nunito', sans-serif;
+  }
+  .btn-secondary:hover { background: #FAF5FF; }
+
+  .btn-whatsapp {
+    background: linear-gradient(135deg, #22C55E, #16A34A);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 18px 32px;
+    font-weight: 800;
+    font-size: 17px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'Nunito', sans-serif;
+    box-shadow: 0 6px 20px rgba(34,197,94,0.4);
+    width: 100%;
+  }
+  .btn-whatsapp:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(34,197,94,0.5); }
+
+  /* Cart FAB */
+  .cart-fab {
+    position: fixed;
+    bottom: 20px; right: 16px;
+    background: linear-gradient(135deg, #7C3AED, #5B21B6);
+    color: white;
+    border-radius: 24px;
+    padding: 14px 20px;
+    box-shadow: 0 8px 28px rgba(124,58,237,0.45);
+    cursor: pointer;
+    z-index: 100;
+    transition: all 0.2s ease;
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Nunito', sans-serif;
+    border: none;
+  }
+  .cart-fab:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(124,58,237,0.55); }
+
+  /* Input */
+  .input-field {
+    width: 100%;
+    border: 2.5px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.2s;
+    background: white;
+    color: var(--text);
+  }
+  .input-field:focus { border-color: var(--purple); }
+  .input-field::placeholder { color: #9CA3AF; font-weight: 500; }
+
+  /* Alert */
+  .alert-closed {
+    background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+    border: 2px solid #F59E0B;
+    border-radius: 14px;
+    padding: 14px 18px;
+  }
+  .alert-min {
+    background: linear-gradient(135deg, #FEE2E2, #FECACA);
+    border: 2px solid #EF4444;
+    border-radius: 14px;
+    padding: 14px 18px;
+  }
+
+  /* Summary */
+  .summary-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #F3F4F6; }
+  .summary-row:last-child { border-bottom: none; }
+
+  /* Bounce animation */
+  @keyframes bounce-in {
+    0% { transform: scale(0.8); opacity: 0; }
+    70% { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .bounce-in { animation: bounce-in 0.35s ease forwards; }
+
+  @keyframes slide-up {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .slide-up { animation: slide-up 0.35s ease forwards; }
+
+  /* Waves */
+  .wave-divider svg { display: block; }
+
+  /* Payment option */
+  .pay-option {
+    border: 2.5px solid #E5E7EB;
+    border-radius: 14px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+    font-weight: 700;
+  }
+  .pay-option.selected { border-color: var(--purple); background: linear-gradient(135deg, #FAF5FF, #EDE9FE); }
+
+  .emoji-big { font-size: 2rem; }
+
+  select.input-field { appearance: none; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header text-white pb-4 pt-5 px-4 relative">
+  <div class="relative z-10">
+    <div class="flex items-center gap-3 mb-1">
+      <span style="font-size:2.4rem;">🦈</span>
+      <div>
+        <h1 class="bangers text-4xl leading-none" style="color:#fff; text-shadow: 2px 3px 0 #4C1D95;">AÇAÍ TUBARÃO</h1>
+        <p class="text-purple-200 font-700 text-sm">⚡ Cuidado: Ataque de Energia!</p>
+      </div>
+    </div>
+    <!-- Hours check -->
+    <div id="hours-alert" class="hidden alert-closed mt-3">
+      <p class="font-800 text-amber-800 text-sm">🕐 <span id="hours-msg"></span></p>
+    </div>
+  </div>
+</div>
+
+<!-- STEPPER -->
+<div class="bg-purple-700 px-4 pb-4 pt-2" style="background:linear-gradient(135deg,#5B21B6,#7C3AED);">
+  <div id="stepper" class="flex items-center gap-1 overflow-x-auto pb-1">
+    <!-- JS generated -->
+  </div>
+  <p id="step-label" class="text-white font-800 text-center mt-2 text-sm"></p>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="app" class="max-w-lg mx-auto px-4 pt-5 pb-4">
+  <!-- Steps injected by JS -->
+</div>
+
+<!-- NAV BUTTONS -->
+<div id="nav-buttons" class="max-w-lg mx-auto px-4 pb-4 flex gap-3">
+  <button id="btn-back" onclick="prevStep()" class="btn-secondary flex-1 hidden">← Voltar</button>
+  <button id="btn-next" onclick="nextStep()" class="btn-primary flex-1">Próximo →</button>
+</div>
+
+<!-- CART FAB -->
+<button class="cart-fab" onclick="scrollToNav()">
+  <span class="text-xl">🛒</span>
+  <div>
+    <div class="font-800 text-sm leading-none" id="cart-items-count">0 itens</div>
+    <div class="font-900 text-base leading-tight" id="cart-total-fab">R$ 0,00</div>
+  </div>
+</button>
+
+<script>
+// ===================== DATA =====================
+const STEPS = [
+  { id: 'size',     label: 'Tamanho',      emoji: '🥤' },
+  { id: 'flavor',   label: 'Sabor',        emoji: '😋' },
+  { id: 'syrups',   label: 'Caldas',       emoji: '🍯' },
+  { id: 'toppings', label: 'Toppings',     emoji: '✨' },
+  { id: 'fruits',   label: 'Frutas',       emoji: '🍓' },
+  { id: 'creams',   label: 'Cremes',       emoji: '🍫' },
+  { id: 'checkout', label: 'Finalizar',    emoji: '📋' },
+];
+
+const SIZES = [
+  { ml: '300ml', price: 10.00 },
+  { ml: '400ml', price: 13.00 },
+  { ml: '500ml', price: 16.00 },
+  { ml: '700ml', price: 20.00 },
+  { ml: '1L',    price: 28.00 },
+];
+
+const FLAVORS = ['Natural', 'Com Banana', 'Com Morango', 'Com Kiwi', 'Com Manga'];
+
+const SYRUPS = ['Leite Condensado','Morango','Chocolate','Menta','Tutifruti','Abacaxi','Maracujá','Chocomenta','Uva'];
+
+const TOPPINGS = ['Granola','Paçoca','Coco Ralado','Amendoim','Sucrilhos','Aveia','Leite em Pó','Granulado','Jujuba'];
+
+const FRUITS = [
+  { name: 'Banana', price: 2.00, emoji: '🍌' },
+  { name: 'Morango', price: 2.00, emoji: '🍓' },
+  { name: 'Kiwi', price: 2.00, emoji: '🥝' },
+  { name: 'Manga', price: 2.00, emoji: '🥭' },
+];
+
+const CREAMS = [
+  { name: 'Nutella', price: 4.00, emoji: '🍫' },
+  { name: 'Creme de Ovomaltine', price: 4.00, emoji: '🌾' },
+  { name: 'Creme de Oreo', price: 4.00, emoji: '🍪' },
+  { name: 'Creme de Ninho', price: 4.00, emoji: '🥛' },
+];
+
+const DELIVERY_FEE = 5.00;
+const MIN_ORDER = 15.00;
+
+// ===================== STATE =====================
+let currentStep = 0;
+let order = {
+  size: null,
+  flavor: null,
+  syrups: [],
+  toppings: [],
+  fruits: [],
+  creams: [],
+  customer: { name:'', address:'', number:'', neighborhood:'', complement:'', reference:'', payment:'', notes:'' }
+};
+
+// ===================== HOURS CHECK =====================
+function checkHours() {
+  const now = new Date();
+  const h = now.getHours(), m = now.getMinutes();
+  const open = h >= 18;
+  const close = h > 22 || (h === 22 && m > 30);
+  const alertEl = document.getElementById('hours-alert');
+  const msgEl = document.getElementById('hours-msg');
+  if (!open || close) {
+    alertEl.classList.remove('hidden');
+    msgEl.textContent = 'Estamos fechados agora. Funcionamos das 18h às 22h30. Faça seu pedido mais tarde! 🌙';
+  }
+}
+
+// ===================== CALCULATIONS =====================
+function calcTotal() {
+  let sub = 0;
+  if (order.size) sub += order.size.price;
+  order.fruits.forEach(f => sub += f.price);
+  order.creams.forEach(c => sub += c.price);
+  return sub;
+}
+
+function fmtMoney(v) {
+  return 'R$ ' + v.toFixed(2).replace('.', ',');
+}
+
+function updateFAB() {
+  const total = calcTotal();
+  let items = 0;
+  if (order.size) items++;
+  items += order.fruits.length + order.creams.length;
+  document.getElementById('cart-items-count').textContent = items + (items === 1 ? ' item' : ' itens');
+  document.getElementById('cart-total-fab').textContent = fmtMoney(total);
+}
+
+// ===================== STEPPER =====================
+function renderStepper() {
+  const el = document.getElementById('stepper');
+  el.innerHTML = '';
+  STEPS.forEach((s, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'step-dot ' + (i < currentStep ? 'done' : i === currentStep ? 'active' : 'pending');
+    dot.textContent = i < currentStep ? '✓' : (i + 1);
+    el.appendChild(dot);
+    if (i < STEPS.length - 1) {
+      const line = document.createElement('div');
+      line.className = 'step-line ' + (i < currentStep ? 'done' : 'pending');
+      el.appendChild(line);
+    }
+  });
+  document.getElementById('step-label').textContent = STEPS[currentStep].emoji + ' ' + STEPS[currentStep].label;
+}
+
+// ===================== RENDER STEPS =====================
+function renderStep() {
+  renderStepper();
+  const app = document.getElementById('app');
+  app.className = 'max-w-lg mx-auto px-4 pt-5 pb-4 slide-up';
+  const back = document.getElementById('btn-back');
+  const next = document.getElementById('btn-next');
+
+  currentStep === 0 ? back.classList.add('hidden') : back.classList.remove('hidden');
+
+  switch(STEPS[currentStep].id) {
+    case 'size': renderSize(app, next); break;
+    case 'flavor': renderFlavor(app, next); break;
+    case 'syrups': renderSyrups(app, next); break;
+    case 'toppings': renderToppings(app, next); break;
+    case 'fruits': renderFruits(app, next); break;
+    case 'creams': renderCreams(app, next); break;
+    case 'checkout': renderCheckout(app, next); break;
+  }
+  updateFAB();
+}
+
+function sectionTitle(emoji, title, sub) {
+  return `<div class="mb-5">
+    <h2 class="bangers text-3xl" style="color:var(--purple)">${emoji} ${title}</h2>
+    ${sub ? `<p class="text-gray-500 font-600 text-sm mt-1">${sub}</p>` : ''}
+  </div>`;
+}
+
+// STEP 1 – SIZE
+function renderSize(app, next) {
+  next.textContent = 'Próximo →';
+  app.innerHTML = sectionTitle('🥤', 'Escolha o Tamanho', 'Selecione apenas um tamanho');
+  const grid = document.createElement('div');
+  grid.className = 'grid grid-cols-2 gap-3 mb-2';
+  // Last one (1L) spans full width
+  SIZES.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'size-card' + (order.size && order.size.ml === s.ml ? ' selected' : '');
+    if (i === SIZES.length - 1) card.style.gridColumn = 'span 2';
+    card.innerHTML = `
+      <div class="emoji-big mb-1">${s.ml === '1L' ? '🏆' : s.ml === '700ml' ? '🥤' : '🧊'}</div>
+      <div class="bangers text-3xl">${s.ml}</div>
+      <div class="font-900 text-lg mt-1" style="color:${order.size && order.size.ml === s.ml ? 'rgba(255,255,255,0.9)' : 'var(--green-dark)'}">
+        ${fmtMoney(s.price)}
+      </div>
+    `;
+    card.onclick = () => { order.size = s; renderStep(); };
+    grid.appendChild(card);
+  });
+  app.appendChild(grid);
+
+  // Update green colors on selection
+  if (!order.size) {
+    next.disabled = true;
+    next.style.opacity = '0.5';
+  } else {
+    next.disabled = false;
+    next.style.opacity = '1';
+  }
+}
+
+// STEP 2 – FLAVOR
+function renderFlavor(app, next) {
+  next.textContent = 'Próximo →';
+  next.disabled = !order.flavor;
+  next.style.opacity = order.flavor ? '1' : '0.5';
+  app.innerHTML = sectionTitle('😋', 'Sabor Base', 'Escolha apenas um sabor');
+  const grid = document.createElement('div');
+  grid.className = 'grid grid-cols-1 gap-3';
+  const emojis = ['🌿','🍌','🍓','🥝','🥭'];
+  FLAVORS.forEach((f, i) => {
+    const card = document.createElement('div');
+    card.className = 'option-card flex items-center gap-4' + (order.flavor === f ? ' selected' : '');
+    card.innerHTML = `<span class="text-3xl">${emojis[i]}</span><span class="font-800 text-lg">${f}</span>`;
+    card.onclick = () => { order.flavor = f; renderStep(); };
+    grid.appendChild(card);
+  });
+  app.appendChild(grid);
+}
+
+// STEP 3 – SYRUPS
+function renderSyrups(app, next) {
+  next.textContent = 'Próximo →';
+  next.disabled = false; next.style.opacity = '1';
+  app.innerHTML = sectionTitle('🍯', 'Caldas', 'Escolha até 2 grátis');
+  const warn = document.createElement('div');
+  warn.id = 'syrup-warn';
+  warn.className = 'mb-3 text-sm font-700 text-purple-700 bg-purple-50 rounded-xl px-4 py-2';
+  warn.textContent = `${order.syrups.length}/2 caldas selecionadas`;
+  app.appendChild(warn);
+  const grid = document.createElement('div');
+  grid.className = 'flex flex-wrap gap-2';
+  const emojis = ['🥛','🍓','🍫','🌿','🌈','🍍','🌺','🌀','🍇'];
+  SYRUPS.forEach((s, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (order.syrups.includes(s) ? ' selected' : '');
+    chip.innerHTML = `${emojis[i]} ${s}`;
+    chip.onclick = () => {
+      if (order.syrups.includes(s)) {
+        order.syrups = order.syrups.filter(x => x !== s);
+      } else if (order.syrups.length < 2) {
+        order.syrups.push(s);
+      }
+      renderStep();
+    };
+    grid.appendChild(chip);
+  });
+  app.appendChild(grid);
+}
+
+// STEP 4 – TOPPINGS
+function renderToppings(app, next) {
+  next.textContent = 'Próximo →';
+  next.disabled = false; next.style.opacity = '1';
+  app.innerHTML = sectionTitle('✨', 'Toppings', 'Grátis – quantos quiser!');
+  const grid = document.createElement('div');
+  grid.className = 'flex flex-wrap gap-2';
+  const emojis = ['🌾','🥜','🥥','🥜','🌽','🌾','🥛','🍫','🐻'];
+  TOPPINGS.forEach((t, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'chip green' + (order.toppings.includes(t) ? ' selected' : '');
+    chip.innerHTML = `${emojis[i]} ${t}`;
+    chip.onclick = () => {
+      if (order.toppings.includes(t)) order.toppings = order.toppings.filter(x => x !== t);
+      else order.toppings.push(t);
+      renderStep();
+    };
+    grid.appendChild(chip);
+  });
+  app.appendChild(grid);
+}
+
+// STEP 5 – FRUITS
+function renderFruits(app, next) {
+  next.textContent = 'Próximo →';
+  next.disabled = false; next.style.opacity = '1';
+  app.innerHTML = sectionTitle('🍓', 'Frutas Extras', 'R$ 2,00 cada – opcional');
+  const grid = document.createElement('div');
+  grid.className = 'grid grid-cols-2 gap-3';
+  FRUITS.forEach(f => {
+    const selected = order.fruits.some(x => x.name === f.name);
+    const card = document.createElement('div');
+    card.className = 'option-card text-center' + (selected ? ' selected' : '');
+    card.innerHTML = `
+      <div class="text-4xl mb-2">${f.emoji}</div>
+      <div class="font-800 text-base">${f.name}</div>
+      <div class="font-900 text-sm mt-1" style="color:var(--green-dark)">+ ${fmtMoney(f.price)}</div>
+    `;
+    card.onclick = () => {
+      if (selected) order.fruits = order.fruits.filter(x => x.name !== f.name);
+      else order.fruits.push(f);
+      renderStep();
+    };
+    grid.appendChild(card);
+  });
+  app.appendChild(grid);
+}
+
+// STEP 6 – CREAMS
+function renderCreams(app, next) {
+  next.textContent = 'Próximo →';
+  next.disabled = false; next.style.opacity = '1';
+  app.innerHTML = sectionTitle('🍫', 'Cremes Premium', 'R$ 4,00 cada – opcional');
+  const grid = document.createElement('div');
+  grid.className = 'grid grid-cols-1 gap-3';
+  CREAMS.forEach(c => {
+    const selected = order.creams.some(x => x.name === c.name);
+    const card = document.createElement('div');
+    card.className = 'option-card flex items-center gap-4' + (selected ? ' selected' : '');
+    card.innerHTML = `
+      <span class="text-3xl">${c.emoji}</span>
+      <div class="flex-1">
+        <div class="font-800 text-base">${c.name}</div>
+        <div class="font-700 text-sm" style="color:var(--green-dark)">+ ${fmtMoney(c.price)}</div>
+      </div>
+    `;
+    card.onclick = () => {
+      if (selected) order.creams = order.creams.filter(x => x.name !== c.name);
+      else order.creams.push(c);
+      renderStep();
+    };
+    grid.appendChild(card);
+  });
+  app.appendChild(grid);
+}
+
+// STEP 7 – CHECKOUT
+function renderCheckout(app, next) {
+  next.style.display = 'none';
+  document.getElementById('btn-back').style.display = '';
+
+  const subtotal = calcTotal();
+  const total = subtotal + DELIVERY_FEE;
+  const minOk = subtotal >= MIN_ORDER;
+
+  app.innerHTML = sectionTitle('📋', 'Finalizar Pedido', '');
+
+  // Min order warning
+  if (!minOk) {
+    app.innerHTML += `<div class="alert-min mb-4"><p class="font-800 text-red-700">⚠️ Pedido mínimo: ${fmtMoney(MIN_ORDER)}. Seu pedido está em ${fmtMoney(subtotal)}. Volte e adicione mais itens.</p></div>`;
+  }
+
+  // Summary card
+  app.innerHTML += `
+  <div class="bg-white rounded-2xl p-4 mb-5 shadow-md border border-purple-100">
+    <h3 class="bangers text-2xl mb-3" style="color:var(--purple)">🛒 Resumo do Pedido</h3>
+    <div class="summary-row"><span class="font-700">Tamanho</span><span class="font-800">${order.size.ml}</span></div>
+    <div class="summary-row"><span class="font-700">Sabor</span><span class="font-800">${order.flavor}</span></div>
+    <div class="summary-row"><span class="font-700">Caldas</span><span class="font-800 text-right max-w-xs">${order.syrups.length ? order.syrups.join(', ') : 'Nenhuma'}</span></div>
+    <div class="summary-row"><span class="font-700">Toppings</span><span class="font-800 text-right max-w-xs">${order.toppings.length ? order.toppings.join(', ') : 'Nenhum'}</span></div>
+    <div class="summary-row"><span class="font-700">Frutas extras</span><span class="font-800">${order.fruits.length ? order.fruits.map(f=>f.name).join(', ') : 'Nenhuma'}</span></div>
+    <div class="summary-row"><span class="font-700">Cremes</span><span class="font-800">${order.creams.length ? order.creams.map(c=>c.name).join(', ') : 'Nenhum'}</span></div>
+    <div class="border-t-2 border-purple-200 mt-3 pt-3">
+      <div class="summary-row"><span class="font-700 text-gray-500">Subtotal</span><span class="font-800">${fmtMoney(subtotal)}</span></div>
+      <div class="summary-row"><span class="font-700 text-gray-500">Taxa de entrega</span><span class="font-800">${fmtMoney(DELIVERY_FEE)}</span></div>
+      <div class="flex justify-between pt-2"><span class="bangers text-2xl" style="color:var(--purple)">TOTAL</span><span class="bangers text-2xl" style="color:var(--green-dark)">${fmtMoney(total)}</span></div>
+    </div>
+  </div>`;
+
+  // Customer form
+  app.innerHTML += `
+  <div class="bg-white rounded-2xl p-4 mb-5 shadow-md border border-purple-100">
+    <h3 class="bangers text-2xl mb-4" style="color:var(--purple)">👤 Seus Dados</h3>
+    <div class="flex flex-col gap-3">
+      <div><label class="font-700 text-sm text-gray-600 block mb-1">Nome Completo *</label>
+        <input id="c-name" class="input-field" placeholder="Seu nome completo" value="${order.customer.name}" oninput="order.customer.name=this.value"></div>
+      <div><label class="font-700 text-sm text-gray-600 block mb-1">Rua *</label>
+        <input id="c-address" class="input-field" placeholder="Nome da rua" value="${order.customer.address}" oninput="order.customer.address=this.value"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="font-700 text-sm text-gray-600 block mb-1">Número *</label>
+          <input id="c-number" class="input-field" placeholder="Ex: 42" value="${order.customer.number}" oninput="order.customer.number=this.value"></div>
+        <div><label class="font-700 text-sm text-gray-600 block mb-1">Bairro *</label>
+          <input id="c-neighborhood" class="input-field" placeholder="Seu bairro" value="${order.customer.neighborhood}" oninput="order.customer.neighborhood=this.value"></div>
+      </div>
+      <div><label class="font-700 text-sm text-gray-600 block mb-1">Complemento</label>
+        <input id="c-complement" class="input-field" placeholder="Apto, bloco, etc." value="${order.customer.complement}" oninput="order.customer.complement=this.value"></div>
+      <div><label class="font-700 text-sm text-gray-600 block mb-1">Referência</label>
+        <input id="c-reference" class="input-field" placeholder="Próximo a..." value="${order.customer.reference}" oninput="order.customer.reference=this.value"></div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl p-4 mb-5 shadow-md border border-purple-100">
+    <h3 class="bangers text-2xl mb-4" style="color:var(--purple)">💳 Forma de Pagamento</h3>
+    <div class="flex flex-col gap-2" id="payment-options">
+      ${['Dinheiro 💵','Pix 📱','Cartão de Crédito/Débito 💳'].map(p=>`
+        <div class="pay-option${order.customer.payment===p?' selected':''}" onclick="selectPayment('${p}')">
+          <span class="font-800">${p}</span>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl p-4 mb-5 shadow-md border border-purple-100">
+    <h3 class="bangers text-2xl mb-3" style="color:var(--purple)">📝 Observações</h3>
+    <textarea id="c-notes" class="input-field" rows="3" placeholder="Alguma observação? (opcional)" oninput="order.customer.notes=this.value">${order.customer.notes}</textarea>
+  </div>
+
+  <button class="btn-whatsapp flex items-center justify-center gap-3" onclick="sendWhatsApp()" ${!minOk ? 'disabled style="opacity:0.4;cursor:not-allowed"' : ''}>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    Enviar Pedido pelo WhatsApp
+  </button>
+  `;
+
+  // hide main next button
+  document.getElementById('nav-buttons').querySelector('#btn-next').style.display = 'none';
+}
+
+function selectPayment(p) {
+  order.customer.payment = p;
+  document.querySelectorAll('.pay-option').forEach(el => {
+    el.classList.toggle('selected', el.querySelector('span').textContent === p);
+  });
+}
+
+// ===================== NAVIGATION =====================
+function nextStep() {
+  // Validate current step
+  const stepId = STEPS[currentStep].id;
+  if (stepId === 'size' && !order.size) { alert('Por favor, escolha um tamanho!'); return; }
+  if (stepId === 'flavor' && !order.flavor) { alert('Por favor, escolha um sabor!'); return; }
+  if (currentStep < STEPS.length - 1) {
+    currentStep++;
+    document.getElementById('btn-next').style.display = '';
+    renderStep();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function prevStep() {
+  if (currentStep > 0) {
+    currentStep--;
+    document.getElementById('btn-next').style.display = '';
+    renderStep();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+// ===================== WHATSAPP =====================
+function sendWhatsApp() {
+  const c = order.customer;
+  if (!c.name.trim()) { alert('Por favor, informe seu nome!'); return; }
+  if (!c.address.trim() || !c.number.trim() || !c.neighborhood.trim()) { alert('Por favor, preencha o endereço completo!'); return; }
+  if (!c.payment) { alert('Por favor, escolha a forma de pagamento!'); return; }
+
+  const subtotal = calcTotal();
+  const total = subtotal + DELIVERY_FEE;
+
+  const address = `${c.address}, ${c.number}${c.complement ? ', '+c.complement : ''} - ${c.neighborhood}${c.reference ? ' (Ref: '+c.reference+')' : ''}`;
+
+  const msg = `🦈 *AÇAÍ TUBARÃO - NOVO PEDIDO* 🦈
+━━━━━━━━━━━━━━━━━━━
+🥤 *Tamanho:* ${order.size.ml} — ${fmtMoney(order.size.price)}
+😋 *Sabor:* ${order.flavor}
+🍯 *Caldas:* ${order.syrups.length ? order.syrups.join(', ') : 'Nenhuma'}
+✨ *Toppings:* ${order.toppings.length ? order.toppings.join(', ') : 'Nenhum'}
+🍓 *Frutas Extras:* ${order.fruits.length ? order.fruits.map(f=>`${f.name} (+${fmtMoney(f.price)})`).join(', ') : 'Nenhuma'}
+🍫 *Cremes Premium:* ${order.creams.length ? order.creams.map(c=>`${c.name} (+${fmtMoney(c.price)})`).join(', ') : 'Nenhum'}
+━━━━━━━━━━━━━━━━━━━
+💰 *Subtotal:* ${fmtMoney(subtotal)}
+🛵 *Taxa de entrega:* ${fmtMoney(DELIVERY_FEE)}
+💜 *TOTAL: ${fmtMoney(total)}*
+━━━━━━━━━━━━━━━━━━━
+👤 *Cliente:* ${c.name}
+📍 *Endereço:* ${address}
+💳 *Pagamento:* ${c.payment}${c.notes ? `\n📝 *Obs:* ${c.notes}` : ''}
+━━━━━━━━━━━━━━━━━━━
+⚡ _Cuidado: Ataque de Energia!_ 🦈`;
+
+  const encoded = encodeURIComponent(msg);
+  window.open('https://wa.me/5521982118823?text=' + encoded, '_blank');
+}
+
+function scrollToNav() {
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+
+// ===================== INIT =====================
+checkHours();
+renderStep();
+</script>
+</body>
+</html>
